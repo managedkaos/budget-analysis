@@ -1,77 +1,20 @@
-# Project-scoped read-only access for AWS Cost Explorer and Budgets.
-# Generated from the commands exposed by AWS CLI 2.36.15.
+# Project-scoped AWS CLI access through the dedicated read-only profile.
+#
+# All `aws` commands are allowed but access is governed by the
+# `budget-analysis` profile, which has ReadOnlyAccess permissions.
+
 
 prefix_rule(
-    pattern = [
-        "aws",
-        "ce",
-        [
-            "describe-cost-category-definition",
-            "get-anomalies",
-            "get-anomaly-monitors",
-            "get-anomaly-subscriptions",
-            "get-approximate-usage-records",
-            "get-commitment-purchase-analysis",
-            "get-cost-and-usage",
-            "get-cost-and-usage-comparisons",
-            "get-cost-and-usage-with-resources",
-            "get-cost-categories",
-            "get-cost-comparison-drivers",
-            "get-cost-forecast",
-            "get-dimension-values",
-            "get-reservation-coverage",
-            "get-reservation-purchase-recommendation",
-            "get-reservation-utilization",
-            "get-rightsizing-recommendation",
-            "get-savings-plan-purchase-recommendation-details",
-            "get-savings-plans-coverage",
-            "get-savings-plans-purchase-recommendation",
-            "get-savings-plans-utilization",
-            "get-savings-plans-utilization-details",
-            "get-tags",
-            "get-usage-forecast",
-        ],
-    ],
+    pattern = ["aws", "--profile", "budget-analysis"],
     decision = "allow",
-    justification = "Allow read-only AWS Cost Explorer queries for this project",
+    justification = "Allow AWS CLI commands through the dedicated budget-analysis ReadOnlyAccess profile",
     match = [
-        "aws ce get-cost-and-usage --time-period Start=2026-08-01,End=2026-08-17 --granularity MONTHLY --metrics UnblendedCost",
-        "aws ce describe-cost-category-definition --cost-category-arn arn:aws:ce::123456789012:costcategory/example",
+        "aws --profile budget-analysis ce get-cost-and-usage --time-period Start=2026-08-01,End=2026-08-17 --granularity MONTHLY --metrics UnblendedCost",
+        "aws --profile budget-analysis budgets describe-budgets --account-id 123456789012 --region us-east-1",
+        "aws --profile budget-analysis ec2 describe-instances",
     ],
     not_match = [
-        "aws ce create-anomaly-monitor --anomaly-monitor '{}'",
-        "aws ce update-anomaly-monitor --monitor-arn example --monitor-name example",
-        "aws ce delete-anomaly-monitor --monitor-arn example",
-    ],
-)
-
-prefix_rule(
-    pattern = [
-        "aws",
-        "budgets",
-        [
-            "describe-budget",
-            "describe-budget-action",
-            "describe-budget-action-histories",
-            "describe-budget-actions-for-account",
-            "describe-budget-actions-for-budget",
-            "describe-budget-notifications-for-account",
-            "describe-budget-performance-history",
-            "describe-budgets",
-            "describe-notifications-for-budget",
-            "describe-subscribers-for-notification",
-        ],
-    ],
-    decision = "allow",
-    justification = "Allow read-only AWS Budgets queries for this project",
-    match = [
-        "aws budgets describe-budgets --account-id 123456789012 --region us-east-1",
-        "aws budgets describe-budget --account-id 123456789012 --budget-name Budget --region us-east-1",
-    ],
-    not_match = [
-        "aws budgets create-budget --account-id 123456789012 --budget '{}'",
-        "aws budgets update-budget --account-id 123456789012 --new-budget '{}'",
-        "aws budgets delete-budget --account-id 123456789012 --budget-name Budget",
-        "aws budgets execute-budget-action --account-id 123456789012 --budget-name Budget --action-id example --execution-type APPROVE_BUDGET_ACTION",
+        "aws ce get-cost-and-usage --profile budget-analysis --time-period Start=2026-08-01,End=2026-08-17 --granularity MONTHLY --metrics UnblendedCost",
+        "aws --profile another-profile ec2 describe-instances",
     ],
 )
