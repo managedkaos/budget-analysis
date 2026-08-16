@@ -1,2 +1,3 @@
-# budget-analysis
-A project to assist with agentic analysis of budgets and cloud spend in AWS accounts.
+# Budget Analysis
+
+A project to enable agentic analysis of budgets and cloud spend in AWS accounts.
